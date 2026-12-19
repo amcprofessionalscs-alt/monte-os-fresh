@@ -1,3 +1,26 @@
+# Status update: Dec 18, 2026, ~10:45 PM CT
+
+Done tonight (nothing merged, nothing deployed):
+
+- [x] **Stripe $300/mo Contract-Ready link created** (live mode, AMC Professionals LLC account): product `Next Step OS — Contract Ready`, recurring $300.00 USD monthly price, Payment Link https://buy.stripe.com/6oUfZi1LQd0ecam6Cq3Ru0i. After payment it redirects to `https://www.nextstep-os.com/contract-ready-success.html`.
+- [x] **Placeholder replaced** in `contract-ready.html` (lines 163/166, 212/215, 250/253) with https://buy.stripe.com/6oUfZi1LQd0ecam6Cq3Ru0i.
+- [x] **New free Floor Audit booking event created** in Calendly: `Next Step OS — Floor Audit Session`, https://calendly.com/amcprofessionalscs/next-step-os-floor-audit-session (active, free / is_paid false, 60 min, same locations as /office-hours, America/Chicago availability). `floor-audit-success.html` now books this event instead of `/office-hours`.
+- [x] **/office-hours left alone**: still inactive and still is_paid true. Not activated, so paid Floor Audit buyers cannot be charged twice.
+- [x] **Availability time zone set to America/Chicago** on the Fit Check, the 15-Minute Call, and the new Floor Audit Session. Each now has its own event schedule with the same days and hours as before (Mon–Fri 9:00 AM–1:30 PM, plus the existing date overrides). The account default schedule "Working hours" is unchanged and still America/New_York.
+
+Still needs Demonte in the Calendly web app or Stripe dashboard:
+
+- [ ] **Turn the Fit Check back on** (`/next-step-os-free-20-minute-fit-check`). It is still inactive. The API accepted the request but left it off.
+- [ ] **Turn the 15-Minute Call back on** (`/next-step-os-15-minute-call`). It was active earlier tonight and switched off at the same moment the new Floor Audit Session event was created (10:37 PM CT). The API ignored the request to turn it back on. `contract-ready-success.html` books this event, so kickoff booking is broken until it is back on. If Calendly only allows one active event on the current plan, decide which events stay on.
+- [ ] **Account time zone**: still America/New_York. The API has no way to change it. Profile icon, then Account settings, then Time zone, then Central Time (America/Chicago).
+- [ ] **Default "Working hours" schedule**: still America/New_York. Only matters for events that use the default schedule.
+- [ ] **$197 Floor Audit Payment Link redirect** (`https://buy.stripe.com/28EbJ14sF7Nec0a1odcZa08`): NOT changed. That link is not in the connected Stripe account (AMC Professionals LLC live: 19 payment links, active and inactive, none match; no Floor Audit product). It likely lives in a different Stripe account. Set its after-payment redirect to `https://www.nextstep-os.com/floor-audit-success.html` from whichever account owns it, after this PR is deployed.
+- [ ] Review and merge this PR, then deploy `site-scrollcraft`. Until then the success pages return 404 on www.nextstep-os.com.
+
+The original audit below is kept for reference; line numbers there are from before tonight's edits.
+
+---
+
 # Checkout and Calendly fix checklist
 
 Branch audited: `site-scrollcraft` plus this PR's changes. Every `*.html` file was searched for `calendly.com` and `buy.stripe.com`. Line numbers are as of this PR.

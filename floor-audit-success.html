@@ -54,19 +54,20 @@ fbq('track','PageView');
   <!--
     FLOOR AUDIT SUCCESS PAGE
     After-payment redirect for the live $197 Floor Audit Stripe Payment Link:
-      https://buy.stripe.com/28EbJ14sF7Nec0a1odcZa08  ->  https://www.nextstep-os.com/floor-audit-success
+      https://buy.stripe.com/28EbJ14sF7Nec0a1odcZa08  ->  https://www.nextstep-os.com/floor-audit-success.html
     Purpose: buyers land on a FREE scheduling step right after paying, so Calendly never charges them a second time
-    (Demonte turns off is_paid on the /office-hours OS Audit event; see docs/checkout-and-calendly-fix-checklist.md).
+    (this page books the free /next-step-os-floor-audit-session event; see docs/checkout-and-calendly-fix-checklist.md).
   -->
   <section class="night hero" id="hero"><div class="wrap">
     <p class="kicker">Floor Audit · Paid</p>
     <h1 class="sc-display">You're in. Now pick your time.</h1>
     <p class="dek">Your $197 Floor Audit payment went through and your receipt is on its way from Stripe. The next step is booking your 60-minute session below. You will not be charged again.</p>
     <p class="btns">
-      <!-- SCHEDULING LINK: Calendly OS Audit event (/office-hours). This only stays free for buyers once Demonte turns OFF
-           payment (is_paid) on that event in Calendly. Confirm this slug matches the live OS Audit event before launch.
-           See docs/checkout-and-calendly-fix-checklist.md -->
-      <a class="btn" href="https://calendly.com/amcprofessionalscs/office-hours" target="_blank" rel="noopener" data-tier="Floor Audit Scheduling">Book your 60-minute audit</a>
+      <!-- SCHEDULING LINK: free Calendly event "Next Step OS — Floor Audit Session"
+           (/next-step-os-floor-audit-session), created Dec 18, 2026: active, is_paid false, 60 minutes,
+           America/Chicago availability. The old /office-hours OS Audit event is inactive and still is_paid,
+           so it is deliberately NOT used here. See docs/checkout-and-calendly-fix-checklist.md -->
+      <a class="btn" href="https://calendly.com/amcprofessionalscs/next-step-os-floor-audit-session" target="_blank" rel="noopener" data-tier="Floor Audit Scheduling">Book your 60-minute audit</a>
       <a class="btn btn--line" href="sms:+12514775676">Text 251-477-5676</a>
     </p>
   </div></section>
