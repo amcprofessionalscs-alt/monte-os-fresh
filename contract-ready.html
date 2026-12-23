@@ -74,6 +74,8 @@
   .btn { display: inline-block; font-family: var(--sc-font-display); text-transform: uppercase; letter-spacing: 0.06em; background: #e8490f; color: #111214 !important; text-decoration: none; padding: 0.95rem 1.4rem; border-radius: 3px; transition: transform 140ms var(--sc-ease-out); }
   .btn:active { transform: translateY(1px) scale(0.98); }
   .btn:focus-visible { outline: 2px solid #eeedea; outline-offset: 3px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: center; margin: 0; }
+  .btn--line { background: transparent; color: #eeedea !important; box-shadow: inset 0 0 0 2px #eeedea; }
   .or { margin: 1rem 0 0; font-size: 1.02rem; color: #a9abaf; }
   .or a { color: #eeedea; }
 
@@ -155,7 +157,15 @@ fbq('track','PageView');
       <p class="kicker">Contract-Ready · for cleaning companies</p>
       <h1 class="sc-display">Your crew can clean. Let's get you the contracts.</h1>
       <p class="dek">For cleaning company owners with 2 to 5 person crews who can do the work but haven't landed commercial contracts yet.</p>
-      <p><a class="btn" href="https://calendly.com/amcprofessionalscs/next-step-os-free-20-minute-fit-check" target="_blank" rel="noopener" data-tier="Fit Check">Book the free 20-minute fit check</a></p>
+      <p class="btns">
+        <!-- PRIMARY CTA: live $300/mo recurring Stripe Payment Link (created Dec 18, 2026).
+     Redirects to https://www.nextstep-os.com/contract-ready-success.html after payment. Link:
+     https://buy.stripe.com/6oUfZi1LQd0ecam6Cq3Ru0i (the href below).
+     (set in Stripe)
+     Steps: docs/checkout-and-calendly-fix-checklist.md -->
+        <a class="btn" href="https://buy.stripe.com/6oUfZi1LQd0ecam6Cq3Ru0i" target="_blank" rel="noopener" data-checkout="Contract-Ready $300/mo">Start Now — $300/mo</a>
+        <a class="btn btn--line" href="https://calendly.com/amcprofessionalscs/next-step-os-strategy-kickoff-call" target="_blank" rel="noopener" data-tier="Fit Check">Book a Free Fit Check</a>
+      </p>
     </div>
   </section>
 
@@ -192,7 +202,15 @@ fbq('track','PageView');
           <div><dt>5</dt><dd>cleaning companies at a time</dd></div>
         </dl>
         <div class="offer__cta">
-          <a class="btn" href="https://calendly.com/amcprofessionalscs/next-step-os-free-20-minute-fit-check" target="_blank" rel="noopener" data-tier="Fit Check">Book the free 20-minute fit check</a>
+          <p class="btns">
+            <!-- PRIMARY CTA: live $300/mo recurring Stripe Payment Link (created Dec 18, 2026).
+     Redirects to https://www.nextstep-os.com/contract-ready-success.html after payment. Link:
+     https://buy.stripe.com/6oUfZi1LQd0ecam6Cq3Ru0i (the href below).
+     (set in Stripe)
+     Steps: docs/checkout-and-calendly-fix-checklist.md -->
+            <a class="btn" href="https://buy.stripe.com/6oUfZi1LQd0ecam6Cq3Ru0i" target="_blank" rel="noopener" data-checkout="Contract-Ready $300/mo">Start Now — $300/mo</a>
+            <a class="btn btn--line" href="https://calendly.com/amcprofessionalscs/next-step-os-strategy-kickoff-call" target="_blank" rel="noopener" data-tier="Fit Check">Book a Free Fit Check</a>
+          </p>
           <p class="or">Or text me at <a href="sms:+12514775676">251-477-5676</a>.</p>
         </div>
       </div>
@@ -218,7 +236,15 @@ fbq('track','PageView');
       <div class="plate" data-sc-in data-sc-stagger="80">
         <p class="label">Start here</p>
         <p class="ask">Book a free 20-minute fit check. We'll look at where your company stands and whether Contract-Ready fits.</p>
-        <p><a class="btn" href="https://calendly.com/amcprofessionalscs/next-step-os-free-20-minute-fit-check" target="_blank" rel="noopener" data-tier="Fit Check">Book the free 20-minute fit check</a></p>
+        <p class="btns">
+          <!-- PRIMARY CTA: live $300/mo recurring Stripe Payment Link (created Dec 18, 2026).
+     Redirects to https://www.nextstep-os.com/contract-ready-success.html after payment. Link:
+     https://buy.stripe.com/6oUfZi1LQd0ecam6Cq3Ru0i (the href below).
+     (set in Stripe)
+     Steps: docs/checkout-and-calendly-fix-checklist.md -->
+          <a class="btn" href="https://buy.stripe.com/6oUfZi1LQd0ecam6Cq3Ru0i" target="_blank" rel="noopener" data-checkout="Contract-Ready $300/mo">Start Now — $300/mo</a>
+          <a class="btn btn--line" href="https://calendly.com/amcprofessionalscs/next-step-os-strategy-kickoff-call" target="_blank" rel="noopener" data-tier="Fit Check">Book a Free Fit Check</a>
+        </p>
         <p class="or">Or text me at <a href="sms:+12514775676">251-477-5676</a>.</p>
       </div>
       <div class="mast label">
@@ -237,6 +263,8 @@ fbq('track','PageView');
 document.addEventListener('click', function (ev) {
   var a = ev.target && ev.target.closest ? ev.target.closest('[data-tier]') : null;
   if (a && typeof window.fbq === 'function') fbq('track', 'Schedule', { content_name: 'Contract-Ready fit check' });
+  var c = ev.target && ev.target.closest ? ev.target.closest('[data-checkout]') : null;
+  if (c && typeof window.fbq === 'function') fbq('track', 'InitiateCheckout', { content_name: 'Contract-Ready $300/mo', value: 300, currency: 'USD' });
 }, true);
 </script>
 </body>
