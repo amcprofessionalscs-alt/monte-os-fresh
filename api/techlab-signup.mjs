@@ -1,4 +1,4 @@
-// AI Tech Lab signup (Thu Jan 28, 2027). /ai-tech-lab -> this function -> Apps Script web app.
+// Next Step Tech Lab signup (live on Zoom, Thu Jan 28, 2027). /ai-tech-lab -> this function -> Apps Script web app.
 // The Apps Script (scripts/ai-tech-lab/mailer.gs) holds the seat count, writes the Google Sheet,
 // upserts the HubSpot contact and sends the confirmation or waitlist email from the AMC Gmail.
 // This function only validates input and keeps the script URL and shared key off the page.
@@ -67,7 +67,7 @@ export async function POST(request) {
   if (input.botcheck) return reply(request, 200, { ok: true, status: 'registered' });
 
   if (process.env.TECHLAB_OPEN !== '1') {
-    return reply(request, 503, { ok: false, message: 'Signups for the AI Tech Lab open soon. Please check back.' });
+    return reply(request, 503, { ok: false, message: 'Signups for the Next Step Tech Lab open soon. Please check back.' });
   }
   const target = process.env.TECHLAB_SCRIPT_URL || '';
   const key = process.env.TECHLAB_KEY || '';

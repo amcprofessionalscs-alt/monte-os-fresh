@@ -1,5 +1,5 @@
 /**
- * AI Tech Lab #1 signups: Google Sheet + HubSpot + Gmail.
+ * Next Step Tech Lab, Session 01 (live on Zoom) signups: Google Sheet + HubSpot + Gmail.
  *
  * Lives inside the "AI Tech Lab Signups" Google Sheet (Extensions > Apps Script), so the
  * sheet is the door list and the "AI Tech Lab" menu works there.
@@ -13,20 +13,18 @@
  *   HUBSPOT_TOKEN  HubSpot private app token with crm.objects.contacts.read/write and
  *                  crm.schemas.contacts.read/write scopes
  *
- * Nothing sends until setup() has been run and the web app is deployed.
+ * Nothing sends until CONFIG.ZOOM_LINK is filled in, setup() has been run and the web app is deployed.
  */
 
 const CONFIG = {
-  EVENT_NAME: 'AI Tech Lab',
+  EVENT_NAME: 'Next Step Tech Lab',
   DATE_TEXT: 'Thursday, January 28',
-  TIME_TEXT: '6:00 to 7:30 PM',
-  ARRIVE_TEXT: 'Doors open at 5:45 PM so we can start right at 6.',
-  WHERE: '1125 N Water St, Milwaukee, WI 53202',
-  WHERE_CONFIRMED: false,       // set to true once the space is confirmed; setup() refuses to run until then
-  ENTRY_NOTE: '',               // optional, e.g. 'Enter on the Water St side and take the elevator to floor 2.'
+  TIME_TEXT: '6:00 to 7:30 PM Central',
+  ARRIVE_TEXT: 'The Zoom room opens at 5:50 PM so we can start right at 6.',
+  ZOOM_LINK: '',                // paste the Zoom meeting invite link; setup() refuses to run while this is empty
+  ZOOM_ID_LINE: '',             // optional, e.g. 'Meeting ID: 123 4567 8901 · Passcode: 123456'
   SEAT_CAP: 60,                 // registered seats; everyone after this goes on the waitlist
-  LAPTOP_CAP: 60,               // laptops that can be set aside for people who need one
-  FROM_NAME: 'Demonte Williams | AI Tech Lab',
+  FROM_NAME: 'Demonte Williams | Next Step Tech Lab',
   SIGN_OFF: 'Demonte\nAll For You Empowerment Foundation x Next Step OS',
   // Reminder send times (America/Chicago)
   REMIND_WEEK: '2027-01-21T10:00:00',
@@ -36,8 +34,8 @@ const CONFIG = {
 };
 
 const HEADERS = [
-  'Signed up', 'Status', 'First name', 'Last name', 'Email', 'Phone', 'ZIP', 'Needs laptop',
-  'Laptop set aside', 'Photo OK', 'Heard from', 'Wants help with', 'Checked in',
+  'Signed up', 'Status', 'First name', 'Last name', 'Email', 'Phone', 'ZIP', 'No computer',
+  'Recording OK', 'Heard from', 'Wants help with', 'Checked in',
   'Confirm sent', 'Week reminder', 'Day-before reminder', 'Day-of reminder', 'HubSpot', 'Notes'
 ];
 const COL = Object.fromEntries(HEADERS.map((h, i) => [h, i + 1]));
@@ -46,9 +44,8 @@ const HS_GROUP = 'ai_tech_lab';
 const HS_PROPS = [
   { name: 'ai_tech_lab_jan28_status', label: 'AI Tech Lab Jan 28 status', type: 'enumeration', fieldType: 'select',
     options: ['Registered', 'Waitlist', 'Cancelled', 'Attended', 'No-show'] },
-  { name: 'ai_tech_lab_needs_laptop', label: 'AI Tech Lab needs laptop', type: 'enumeration', fieldType: 'select', options: ['Yes', 'No'] },
-  { name: 'ai_tech_lab_laptop_set_aside', label: 'AI Tech Lab laptop set aside', type: 'enumeration', fieldType: 'select', options: ['Yes', 'No'] },
-  { name: 'ai_tech_lab_photo_ok', label: 'AI Tech Lab photo/video OK', type: 'enumeration', fieldType: 'select', options: ['Yes', 'No'] },
+  { name: 'ai_tech_lab_needs_laptop', label: 'AI Tech Lab has no computer', type: 'enumeration', fieldType: 'select', options: ['Yes', 'No'] },
+  { name: 'ai_tech_lab_photo_ok', label: 'AI Tech Lab recording/screenshots OK', type: 'enumeration', fieldType: 'select', options: ['Yes', 'No'] },
   { name: 'ai_tech_lab_heard_from', label: 'AI Tech Lab heard from', type: 'string', fieldType: 'text' },
   { name: 'ai_tech_lab_goal', label: 'AI Tech Lab wants help with', type: 'string', fieldType: 'textarea' }
 ];
@@ -56,7 +53,7 @@ const HS_PROPS = [
 /* ---------------- menu ---------------- */
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('AI Tech Lab')
+  SpreadsheetApp.getUi().createMenu('Tech Lab')
     .addItem('Show counts', 'showCounts')
     .addItem('Fill open seats from waitlist', 'fillFromWaitlist')
     .addItem('Send me a test of every email', 'sendTestEmails')
@@ -68,7 +65,7 @@ function onOpen() {
 /* ---------------- setup ---------------- */
 
 function setup() {
-  if (!CONFIG.WHERE_CONFIRMED) throw new Error('Confirm the address in CONFIG.WHERE, then set WHERE_CONFIRMED to true and run setup again.');
+  if (!/^https:\/\/([a-z0-9-]+\.)?zoom\.us\/j\//.test(CONFIG.ZOOM_LINK)) throw new Error('Paste the Zoom meeting link into CONFIG.ZOOM_LINK, then run setup again.');
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty('SIGNUP_KEY')) throw new Error('Add SIGNUP_KEY in Project Settings > Script properties first.');
 
@@ -107,7 +104,7 @@ function doPost(e) {
 
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return json_({ ok: false, error: 'busy' });
-  let status, laptop, row;
+  let status, row;
   try {
     const sh = sheet_();
     const rows = rows_(sh);
@@ -115,10 +112,8 @@ function doPost(e) {
     if (existing) return json_({ ok: true, status: 'already' });
 
     const registered = rows.filter(r => r.status === 'Registered').length;
-    const laptopsOut = rows.filter(r => r.status === 'Registered' && r.laptop === 'Yes').length;
     status = registered < CONFIG.SEAT_CAP ? 'Registered' : 'Waitlist';
     const needs = d.needs_laptop === 'yes';
-    laptop = status === 'Registered' && needs && laptopsOut < CONFIG.LAPTOP_CAP ? 'Yes' : 'No';
 
     const values = new Array(HEADERS.length).fill('');
     values[COL['Signed up'] - 1] = new Date();
@@ -128,9 +123,8 @@ function doPost(e) {
     values[COL['Email'] - 1] = email;
     values[COL['Phone'] - 1] = "'" + d.phone;
     values[COL['ZIP'] - 1] = "'" + d.zip;
-    values[COL['Needs laptop'] - 1] = needs ? 'Yes' : 'No';
-    values[COL['Laptop set aside'] - 1] = laptop;
-    values[COL['Photo OK'] - 1] = d.photo_ok === 'yes' ? 'Yes' : 'No';
+    values[COL['No computer'] - 1] = needs ? 'Yes' : 'No';
+    values[COL['Recording OK'] - 1] = d.photo_ok === 'yes' ? 'Yes' : 'No';
     values[COL['Heard from'] - 1] = d.heard;
     values[COL['Wants help with'] - 1] = d.goal || '';
     sh.appendRow(values);
@@ -141,7 +135,7 @@ function doPost(e) {
   }
 
   const sh = sheet_();
-  const person = { first: d.first_name, email: email, needsLaptop: d.needs_laptop === 'yes', laptop: laptop === 'Yes' };
+  const person = { first: d.first_name, email: email, noComputer: d.needs_laptop === 'yes' };
   try {
     sendTemplate_(status === 'Registered' ? 'confirm' : 'waitlist', person);
     sh.getRange(row, COL['Confirm sent']).setValue(new Date());
@@ -151,7 +145,7 @@ function doPost(e) {
 
   let hubspot = 'skipped';
   try {
-    hubspot = upsertHubSpot_(d, email, status, laptop);
+    hubspot = upsertHubSpot_(d, email, status);
   } catch (err) {
     hubspot = 'error: ' + String(err).slice(0, 120);
   }
@@ -171,7 +165,7 @@ function remind_(template, column) {
   rows_(sh).forEach(r => {
     if (r.status !== 'Registered' || r.raw[COL[column] - 1]) return;
     try {
-      sendTemplate_(template, { first: r.first, email: r.email, laptop: r.laptop === 'Yes', needsLaptop: r.needs === 'Yes' });
+      sendTemplate_(template, { first: r.first, email: r.email, noComputer: r.needs === 'Yes' });
       sh.getRange(r.row, COL[column]).setValue(new Date());
     } catch (err) {
       sh.getRange(r.row, COL['Notes']).setValue(column + ' failed: ' + String(err).slice(0, 120));
@@ -186,16 +180,13 @@ function fillFromWaitlist() {
   const sh = sheet_();
   const rows = rows_(sh);
   let open = CONFIG.SEAT_CAP - rows.filter(r => r.status === 'Registered').length;
-  let laptopsLeft = CONFIG.LAPTOP_CAP - rows.filter(r => r.status === 'Registered' && r.laptop === 'Yes').length;
   let moved = 0;
   rows.filter(r => r.status === 'Waitlist').forEach(r => {
     if (open <= 0) return;
-    const laptop = r.needs === 'Yes' && laptopsLeft > 0;
     sh.getRange(r.row, COL['Status']).setValue('Registered');
-    sh.getRange(r.row, COL['Laptop set aside']).setValue(laptop ? 'Yes' : 'No');
-    sendTemplate_('promoted', { first: r.first, email: r.email, laptop: laptop, needsLaptop: r.needs === 'Yes' });
-    try { upsertHubSpot_({ first_name: r.first }, r.email, 'Registered', laptop ? 'Yes' : 'No', true); } catch (err) {}
-    open--; if (laptop) laptopsLeft--; moved++;
+    sendTemplate_('promoted', { first: r.first, email: r.email, noComputer: r.needs === 'Yes' });
+    try { upsertHubSpot_({ first_name: r.first }, r.email, 'Registered', true); } catch (err) {}
+    open--; moved++;
   });
   SpreadsheetApp.getActive().toast(moved + ' moved from the waitlist. Seats still open: ' + Math.max(open, 0));
 }
@@ -203,17 +194,17 @@ function fillFromWaitlist() {
 function showCounts() {
   const rows = rows_(sheet_());
   const c = s => rows.filter(r => r.status === s).length;
-  const laptops = rows.filter(r => r.status === 'Registered' && r.laptop === 'Yes').length;
+  const noComputer = rows.filter(r => r.status === 'Registered' && r.needs === 'Yes').length;
   SpreadsheetApp.getUi().alert(
     'Registered: ' + c('Registered') + ' of ' + CONFIG.SEAT_CAP +
     '\nWaitlist: ' + c('Waitlist') + '\nCancelled: ' + c('Cancelled') +
-    '\nLaptops set aside: ' + laptops + ' of ' + CONFIG.LAPTOP_CAP);
+    '\nRegistered with no computer: ' + noComputer);
 }
 
 function sendTestEmails() {
   const me = Session.getEffectiveUser().getEmail();
   ['confirm', 'waitlist', 'promoted', 'week', 'dayBefore', 'dayOf'].forEach(t =>
-    sendTemplate_(t, { first: 'Test', email: me, laptop: true, needsLaptop: true }, '[TEST] '));
+    sendTemplate_(t, { first: 'Test', email: me, noComputer: false }, '[TEST] '));
   SpreadsheetApp.getActive().toast('6 test emails sent to ' + me);
 }
 
@@ -227,88 +218,88 @@ function sendTemplate_(name, p, prefix) {
 function details_() {
   return [
     'When: ' + CONFIG.DATE_TEXT + ', ' + CONFIG.TIME_TEXT,
-    'Where: ' + CONFIG.WHERE,
-    CONFIG.ENTRY_NOTE,
+    'Where: live online on Zoom',
+    'Join here: ' + CONFIG.ZOOM_LINK,
+    CONFIG.ZOOM_ID_LINE,
     CONFIG.ARRIVE_TEXT
   ].filter(Boolean).join('\n');
 }
 
-function laptopLine_(p) {
-  if (p.laptop) return 'A laptop is set aside for you. It will be ready for you at check-in.';
-  if (p.needsLaptop) return 'Every laptop is spoken for right now. If you can, bring a laptop, tablet or phone. If one frees up, I will email you.';
-  return 'Bring your laptop fully charged, and your charger.';
+function deviceLine_(p) {
+  if (p.noComputer) return 'Zoom works on your phone. If you can borrow a laptop or computer for the night, the hands-on part is easier.';
+  return 'Join from your laptop or computer if you can, and install the free Zoom app ahead of time.';
 }
 
-const BRING = 'Bring your phone, and make sure you can sign in to your main email (Gmail, Outlook or iCloud) on it. We will use that email to set up your AI account.';
+const BRING = 'Before class, make sure you can sign in to your main email (Gmail, Outlook or iCloud). We will use that email to set up your AI account during class.';
 const CANT = "Can't make it? Just reply to this email and I will give your seat to someone on the waitlist.";
 
 const TEMPLATES = {
   confirm: p => ({
-    subject: "You're in: AI Tech Lab, Thursday Jan 28 at 6 PM",
+    subject: "You're in: Next Step Tech Lab, Thursday Jan 28 at 6 PM (Zoom)",
     body: [
       'Hi ' + p.first + ',',
-      "Your seat is saved for the AI Tech Lab. In 90 minutes you'll set up your own AI assistant and leave with three ways to use it the next morning.",
+      "Your seat is saved for the Next Step Tech Lab, a free live class on Zoom. In 90 minutes you'll set up your own AI assistant and leave with three ways to use it the next morning.",
       details_(),
-      laptopLine_(p),
+      deviceLine_(p),
       BRING,
       CANT,
-      "I'll send you a reminder before class.",
+      "I'll send you a reminder with this link before class.",
       CONFIG.SIGN_OFF
     ].join('\n\n')
   }),
   waitlist: p => ({
-    subject: "You're on the waitlist: AI Tech Lab, Thursday Jan 28",
+    subject: "You're on the waitlist: Next Step Tech Lab, Thursday Jan 28",
     body: [
       'Hi ' + p.first + ',',
-      "Thanks for signing up for the AI Tech Lab. Every seat is taken right now, so you're on the waitlist.",
-      'If a seat opens, I will email you right away, and the seat is yours. You do not need to do anything else.',
-      details_(),
+      "Thanks for signing up for the Next Step Tech Lab, a free live class on Zoom. Every seat is taken right now, so you're on the waitlist.",
+      'If a seat opens, I will email you right away with your Zoom link, and the seat is yours. You do not need to do anything else.',
+      'When: ' + CONFIG.DATE_TEXT + ', ' + CONFIG.TIME_TEXT,
       CONFIG.SIGN_OFF
     ].join('\n\n')
   }),
   promoted: p => ({
-    subject: 'A seat opened up: AI Tech Lab, Thursday Jan 28',
+    subject: 'A seat opened up: Next Step Tech Lab, Thursday Jan 28 (Zoom)',
     body: [
       'Hi ' + p.first + ',',
       'Good news: a seat opened up and it is yours.',
       details_(),
-      laptopLine_(p),
+      deviceLine_(p),
       BRING,
       CANT,
       CONFIG.SIGN_OFF
     ].join('\n\n')
   }),
   week: p => ({
-    subject: 'One week out: AI Tech Lab, Thursday Jan 28 at 6 PM',
+    subject: 'One week out: Next Step Tech Lab, Thursday Jan 28 at 6 PM (Zoom)',
     body: [
       'Hi ' + p.first + ',',
-      'The AI Tech Lab is one week from today, and your seat is saved.',
+      'The Next Step Tech Lab is one week from today, and your seat is saved.',
       details_(),
-      laptopLine_(p),
+      deviceLine_(p),
       BRING,
       CANT,
       CONFIG.SIGN_OFF
     ].join('\n\n')
   }),
   dayBefore: p => ({
-    subject: 'Tomorrow at 6 PM: AI Tech Lab',
+    subject: 'Tomorrow at 6 PM on Zoom: Next Step Tech Lab',
     body: [
       'Hi ' + p.first + ',',
-      'See you tomorrow at the AI Tech Lab.',
+      'See you tomorrow on Zoom.',
       details_(),
-      laptopLine_(p),
-      'One thing to do tonight: make sure you can sign in to your email on your phone. That is the step that slows people down most.',
+      deviceLine_(p),
+      'Two things to do tonight: open the Zoom app once to make sure it works, and check that you can sign in to your email. Those are the steps that slow people down most.',
       CANT,
       CONFIG.SIGN_OFF
     ].join('\n\n')
   }),
   dayOf: p => ({
-    subject: 'Tonight at 6: AI Tech Lab',
+    subject: 'Tonight at 6 on Zoom: Next Step Tech Lab',
     body: [
       'Hi ' + p.first + ',',
-      'See you tonight.',
+      'See you tonight. Here is your link again.',
       details_(),
-      p.laptop ? 'Your laptop will be ready at check-in.' : (p.needsLaptop ? 'Bring a laptop, tablet or phone if you can.' : 'Bring your laptop charged, and your charger.'),
+      'Have your email sign-in handy. That is all you need.',
       "If something came up, reply and let me know so I can give your seat to someone on the waitlist.",
       CONFIG.SIGN_OFF
     ].join('\n\n')
@@ -345,9 +336,9 @@ function ensureHubSpotProps_() {
   });
 }
 
-function upsertHubSpot_(d, email, status, laptop, statusOnly) {
+function upsertHubSpot_(d, email, status, statusOnly) {
   const props = statusOnly
-    ? { ai_tech_lab_jan28_status: status, ai_tech_lab_laptop_set_aside: laptop }
+    ? { ai_tech_lab_jan28_status: status }
     : {
         email: email,
         firstname: d.first_name,
@@ -356,7 +347,6 @@ function upsertHubSpot_(d, email, status, laptop, statusOnly) {
         zip: d.zip,
         ai_tech_lab_jan28_status: status,
         ai_tech_lab_needs_laptop: d.needs_laptop === 'yes' ? 'Yes' : 'No',
-        ai_tech_lab_laptop_set_aside: laptop,
         ai_tech_lab_photo_ok: d.photo_ok === 'yes' ? 'Yes' : 'No',
         ai_tech_lab_heard_from: d.heard,
         ai_tech_lab_goal: d.goal || ''
@@ -386,8 +376,7 @@ function rows_(sh) {
     status: String(v[COL['Status'] - 1]).trim(),
     first: String(v[COL['First name'] - 1]),
     email: String(v[COL['Email'] - 1]).trim().toLowerCase(),
-    needs: String(v[COL['Needs laptop'] - 1]),
-    laptop: String(v[COL['Laptop set aside'] - 1])
+    needs: String(v[COL['No computer'] - 1])
   }));
 }
 
