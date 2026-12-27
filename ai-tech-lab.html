@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>document.documentElement.classList.add('sc-js')</script>
 <title>Next Step Tech Lab: Free Live Online AI Class, Thu Jan 28 | AFYEF x Next Step OS</title>
-<meta name="description" content="A free, live online AI class on Zoom, Thursday, January 28, 6 to 7:30 PM Central. Set up your own AI assistant with a coach on the call. Adults 18+.">
+<meta name="description" content="A free, live online AI class, Thursday, January 28, 6 to 7:30 PM Central. Set up your own AI assistant with a coach on the call. Adults 18+.">
 <link rel="canonical" href="https://www.nextstep-os.com/ai-tech-lab">
 <meta name="robots" content="noindex, nofollow"><!-- LAUNCH: switch to "index, follow, max-image-preview:large" and add to sitemap.xml -->
 <meta name="theme-color" content="#0e1a19">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Next Step OS">
-<meta property="og:title" content="Next Step Tech Lab: Free Live Online AI Class, Thu Jan 28 | AFYEF x Next Step OS"><meta property="og:description" content="A free, live online AI class on Zoom, Thursday, January 28, 6 to 7:30 PM Central. Set up your own AI assistant with a coach on the call. Adults 18+.">
+<meta property="og:title" content="Next Step Tech Lab: Free Live Online AI Class, Thu Jan 28 | AFYEF x Next Step OS"><meta property="og:description" content="A free, live online AI class, Thursday, January 28, 6 to 7:30 PM Central. Set up your own AI assistant with a coach on the call. Adults 18+.">
 <meta property="og:url" content="https://www.nextstep-os.com/ai-tech-lab">
 <meta property="og:image" content="https://www.nextstep-os.com/assets/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -64,12 +64,12 @@ fbq('track','PageView');
   <section class="night hero" id="hero">
     <div class="wrap hero__grid">
       <div class="hero__copy">
-        <p class="kicker">Free · Live on Zoom · Next Step Tech Lab, Session 01</p>
+        <p class="kicker">Free · Live online · Next Step Tech Lab, Session 01</p>
         <h1 class="sc-display">Put AI to work for you in 90 minutes.</h1>
-        <p class="dek">A free, live class on Zoom. I will show you the exact AI setups I use every day to run my businesses, and you will build your own while we are on the call. No tech background needed.</p>
+        <p class="dek">A free, live class online. I will show you the exact AI setups I use every day to run my businesses, and you will build your own while we are on the call. No tech background needed.</p>
         <ul class="facts" id="facts">
           <li><b>When</b> Thursday, January 28 · 6:00 to 7:30 PM Central</li>
-          <li><b>Where</b> Live on Zoom · your join link comes by email</li>
+          <li><b>Where</b> Live online · your join link comes by email</li>
           <li><b>Cost</b> Free · seats are limited</li>
         </ul>
         <form class="cap" id="lab-form" method="POST" action="/api/techlab-signup" novalidate>
@@ -87,7 +87,7 @@ fbq('track','PageView');
             <legend>Do you have a laptop or computer to join from?</legend>
             <label class="opt"><input type="radio" name="needs_laptop" value="no" required> Yes, I will join from a laptop or computer</label>
             <label class="opt"><input type="radio" name="needs_laptop" value="yes"> No, I only have a phone or tablet</label>
-            <small>Zoom works on a phone, but a laptop or computer makes the hands-on part easier.</small>
+            <small>You can join from a phone, but a laptop or computer makes the hands-on part easier.</small>
           </fieldset>
           <fieldset>
             <legend>Recording and screenshots</legend>
@@ -113,7 +113,7 @@ fbq('track','PageView');
           <small>This class is for adults because the AI tools we use require users to be 18 or older.</small>
           <p class="err" id="lab-err" role="alert" hidden></p>
           <p class="btns"><button class="btn" type="submit" id="lab-btn">Save my seat</button></p>
-          <small>We will email your confirmation with the Zoom link, and a reminder before class. No spam.</small>
+          <small>We will email your confirmation with the join link, and a reminder before class. No spam.</small>
         </form>
         <div class="result" id="lab-result" hidden aria-live="polite"></div>
       </div>
@@ -139,11 +139,11 @@ fbq('track','PageView');
   function show(status, first) {
     var name = first ? ', ' + first : '';
     if (status === 'registered') {
-      out.innerHTML = '<h2>You are in' + name + '.</h2><p>Your seat for Thursday, January 28 at 6:00 PM Central is saved. Your confirmation email has the Zoom link. If you do not see it, look in spam or promotions.</p>';
+      out.innerHTML = '<h2>You are in' + name + '.</h2><p>Your seat for Thursday, January 28 at 6:00 PM Central is saved. Your confirmation email has the join link. If you do not see it, look in spam or promotions.</p>';
     } else if (status === 'waitlist') {
       out.innerHTML = '<h2>You are on the waitlist' + name + '.</h2><p>Every seat is taken right now. If one opens, I will email you right away. Check your email for the details.</p>';
     } else if (status === 'already') {
-      out.innerHTML = '<h2>You are already signed up' + name + '.</h2><p>That email is already on the list. Look for your confirmation email with the Zoom link, or reply to it if something changed.</p>';
+      out.innerHTML = '<h2>You are already signed up' + name + '.</h2><p>That email is already on the list. Look for your confirmation email with the join link, or reply to it if something changed.</p>';
     } else return false;
     f.hidden = true; out.hidden = false; out.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return true;

@@ -1,5 +1,5 @@
 /**
- * Next Step Tech Lab, Session 01 (live on Zoom) signups: Google Sheet + HubSpot + Gmail.
+ * Next Step Tech Lab, Session 01 (live online) signups: Google Sheet + HubSpot + Gmail.
  *
  * Lives inside the "AI Tech Lab Signups" Google Sheet (Extensions > Apps Script), so the
  * sheet is the door list and the "AI Tech Lab" menu works there.
@@ -13,16 +13,16 @@
  *   HUBSPOT_TOKEN  HubSpot private app token with crm.objects.contacts.read/write and
  *                  crm.schemas.contacts.read/write scopes
  *
- * Nothing sends until CONFIG.ZOOM_LINK is filled in, setup() has been run and the web app is deployed.
+ * Nothing sends until CONFIG.JOIN_LINK is filled in, setup() has been run and the web app is deployed.
  */
 
 const CONFIG = {
   EVENT_NAME: 'Next Step Tech Lab',
   DATE_TEXT: 'Thursday, January 28',
   TIME_TEXT: '6:00 to 7:30 PM Central',
-  ARRIVE_TEXT: 'The Zoom room opens at 5:50 PM so we can start right at 6.',
-  ZOOM_LINK: '',                // paste the Zoom meeting invite link; setup() refuses to run while this is empty
-  ZOOM_ID_LINE: '',             // optional, e.g. 'Meeting ID: 123 4567 8901 · Passcode: 123456'
+  ARRIVE_TEXT: 'The class link opens at 5:50 PM so we can start right at 6.',
+  JOIN_LINK: '',                // paste the Zoom or Google Meet link; setup() refuses to run while this is empty
+  JOIN_EXTRA: '',               // optional, e.g. 'Meeting ID: 123 4567 8901 · Passcode: 123456' or a second Zoom link for part 2
   SEAT_CAP: 60,                 // registered seats; everyone after this goes on the waitlist
   FROM_NAME: 'Demonte Williams | Next Step Tech Lab',
   SIGN_OFF: 'Demonte\nAll For You Empowerment Foundation x Next Step OS',
@@ -65,7 +65,7 @@ function onOpen() {
 /* ---------------- setup ---------------- */
 
 function setup() {
-  if (!/^https:\/\/([a-z0-9-]+\.)?zoom\.us\/j\//.test(CONFIG.ZOOM_LINK)) throw new Error('Paste the Zoom meeting link into CONFIG.ZOOM_LINK, then run setup again.');
+  if (!/^https:\/\/(([a-z0-9-]+\.)?zoom\.us\/j\/|meet\.google\.com\/)/.test(CONFIG.JOIN_LINK)) throw new Error('Paste the Zoom or Google Meet link into CONFIG.JOIN_LINK, then run setup again.');
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty('SIGNUP_KEY')) throw new Error('Add SIGNUP_KEY in Project Settings > Script properties first.');
 
@@ -218,16 +218,16 @@ function sendTemplate_(name, p, prefix) {
 function details_() {
   return [
     'When: ' + CONFIG.DATE_TEXT + ', ' + CONFIG.TIME_TEXT,
-    'Where: live online on Zoom',
-    'Join here: ' + CONFIG.ZOOM_LINK,
-    CONFIG.ZOOM_ID_LINE,
+    'Where: live online',
+    'Join here: ' + CONFIG.JOIN_LINK,
+    CONFIG.JOIN_EXTRA,
     CONFIG.ARRIVE_TEXT
   ].filter(Boolean).join('\n');
 }
 
 function deviceLine_(p) {
-  if (p.noComputer) return 'Zoom works on your phone. If you can borrow a laptop or computer for the night, the hands-on part is easier.';
-  return 'Join from your laptop or computer if you can, and install the free Zoom app ahead of time.';
+  if (p.noComputer) return 'You can join from your phone. If you can borrow a laptop or computer for the night, the hands-on part is easier.';
+  return 'Join from your laptop or computer if you can, and open the link once ahead of time to make sure it works.';
 }
 
 const BRING = 'Before class, make sure you can sign in to your main email (Gmail, Outlook or iCloud). We will use that email to set up your AI account during class.';
@@ -235,10 +235,10 @@ const CANT = "Can't make it? Just reply to this email and I will give your seat 
 
 const TEMPLATES = {
   confirm: p => ({
-    subject: "You're in: Next Step Tech Lab, Thursday Jan 28 at 6 PM (Zoom)",
+    subject: "You're in: Next Step Tech Lab, Thursday Jan 28 at 6 PM (online)",
     body: [
       'Hi ' + p.first + ',',
-      "Your seat is saved for the Next Step Tech Lab, a free live class on Zoom. In 90 minutes you'll set up your own AI assistant and leave with three ways to use it the next morning.",
+      "Your seat is saved for the Next Step Tech Lab, a free live class online. In 90 minutes you'll set up your own AI assistant and leave with three ways to use it the next morning.",
       details_(),
       deviceLine_(p),
       BRING,
@@ -251,14 +251,14 @@ const TEMPLATES = {
     subject: "You're on the waitlist: Next Step Tech Lab, Thursday Jan 28",
     body: [
       'Hi ' + p.first + ',',
-      "Thanks for signing up for the Next Step Tech Lab, a free live class on Zoom. Every seat is taken right now, so you're on the waitlist.",
-      'If a seat opens, I will email you right away with your Zoom link, and the seat is yours. You do not need to do anything else.',
+      "Thanks for signing up for the Next Step Tech Lab, a free live class online. Every seat is taken right now, so you're on the waitlist.",
+      'If a seat opens, I will email you right away with your join link, and the seat is yours. You do not need to do anything else.',
       'When: ' + CONFIG.DATE_TEXT + ', ' + CONFIG.TIME_TEXT,
       CONFIG.SIGN_OFF
     ].join('\n\n')
   }),
   promoted: p => ({
-    subject: 'A seat opened up: Next Step Tech Lab, Thursday Jan 28 (Zoom)',
+    subject: 'A seat opened up: Next Step Tech Lab, Thursday Jan 28 (online)',
     body: [
       'Hi ' + p.first + ',',
       'Good news: a seat opened up and it is yours.',
@@ -270,7 +270,7 @@ const TEMPLATES = {
     ].join('\n\n')
   }),
   week: p => ({
-    subject: 'One week out: Next Step Tech Lab, Thursday Jan 28 at 6 PM (Zoom)',
+    subject: 'One week out: Next Step Tech Lab, Thursday Jan 28 at 6 PM (online)',
     body: [
       'Hi ' + p.first + ',',
       'The Next Step Tech Lab is one week from today, and your seat is saved.',
@@ -282,19 +282,19 @@ const TEMPLATES = {
     ].join('\n\n')
   }),
   dayBefore: p => ({
-    subject: 'Tomorrow at 6 PM on Zoom: Next Step Tech Lab',
+    subject: 'Tomorrow at 6 PM online: Next Step Tech Lab',
     body: [
       'Hi ' + p.first + ',',
-      'See you tomorrow on Zoom.',
+      'See you online tomorrow.',
       details_(),
       deviceLine_(p),
-      'Two things to do tonight: open the Zoom app once to make sure it works, and check that you can sign in to your email. Those are the steps that slow people down most.',
+      'Two things to do tonight: open your class link once to make sure it works, and check that you can sign in to your email. Those are the steps that slow people down most.',
       CANT,
       CONFIG.SIGN_OFF
     ].join('\n\n')
   }),
   dayOf: p => ({
-    subject: 'Tonight at 6 on Zoom: Next Step Tech Lab',
+    subject: 'Tonight at 6 online: Next Step Tech Lab',
     body: [
       'Hi ' + p.first + ',',
       'See you tonight. Here is your link again.',

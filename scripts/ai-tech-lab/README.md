@@ -1,4 +1,4 @@
-# Next Step Tech Lab, Session 01 signups (live on Zoom, Thu Jan 28, 2027, 6-7:30 PM CT)
+# Next Step Tech Lab, Session 01 signups (live online, Thu Jan 28, 2027, 6-7:30 PM CT)
 
 Page: `/ai-tech-lab` (noindex until launch). Form posts to `/api/techlab-signup`, which forwards to the
 Apps Script in this folder. The script is the source of truth for the seat count.
@@ -13,14 +13,14 @@ ai-tech-lab.html -> api/techlab-signup.mjs -> mailer.gs (Google Sheet + Gmail + 
 - Upserts a HubSpot contact by email with five "AI Tech Lab" contact properties (created by `setup()`).
 - Emails from the Gmail account that owns the script: confirmation or waitlist at signup, then reminders
   Jan 21 10 AM, Jan 27 10 AM and Jan 28 noon (Central) to everyone Registered.
-- Every email carries the Zoom join link from `CONFIG.ZOOM_LINK`.
+- Every email carries the join link from `CONFIG.JOIN_LINK` (Zoom or Google Meet).
 - Cancel: set Status to `Cancelled`, then Tech Lab menu > Fill open seats from waitlist (emails the next person).
 - Personal Gmail can send about 100 emails a day from Apps Script; 60 seats fit inside that.
 
 ## Go-live steps (in order)
-1. Make the Zoom meeting (a meeting, not a webinar, so people can unmute and use breakout rooms) for Thu Jan 28,
-   5:50 to 7:45 PM Central, on a paid Zoom plan (free meetings end at 40 minutes). Paste its link into
-   `CONFIG.ZOOM_LINK` and, if you like, the meeting ID and passcode into `CONFIG.ZOOM_ID_LINE`.
+1. Make the class meeting for Thu Jan 28, 5:50 to 7:45 PM Central (Zoom or Google Meet). Paste its link into
+   `CONFIG.JOIN_LINK`. Use `CONFIG.JOIN_EXTRA` for a meeting ID and passcode, or a second link if the class
+   runs in two parts.
 2. Create a Google Sheet "Tech Lab Signups", open Extensions > Apps Script, paste `mailer.gs`, and replace
    `appsscript.json` (Project Settings > show manifest) with the one here.
 3. HubSpot: create a private app token with scopes `crm.objects.contacts.read`, `crm.objects.contacts.write`,
